@@ -1,0 +1,142 @@
+# Social Science Tweet Curator - content config (phase 1)
+# Safe to commit: contains no secrets. Credentials live only in .env.
+
+timezone: Asia/Tehran
+run_every_hours: 4
+
+collect:
+  keep_days: 7            # store tweets for a week
+  candidate_window_hours: 48
+  min_likes: 70           # min_faves for topic searches
+  search_suffix: "lang:en -filter:replies -filter:retweets min_faves:70 within_time:24h"
+  queries_per_run: 12        # rotate through topic queries to go easy on accounts
+  per_query_limit: 10
+  per_account_limit: 5       # latest tweets per curated account
+  per_list_limit: 40
+  min_likes_curated: 30      # curated accounts get a lower bar
+
+select:
+  percentile_threshold: 80   # vs. the past 7 days
+  daily_min: 2
+  daily_max: 10
+  phase1_daily_cap: 4        # raise once translations look right
+  max_per_run: 2
+  max_per_author_per_day: 1
+  register_keep: [2, 3, 4]   # 1 = jargon, 5 = meme
+  max_per_discipline_per_day: 2
+
+scoring:
+  reply_check_top_n: 15      # new candidates whose replies get the agree/disagree check
+  replies_per_tweet: 20
+
+claude:
+  command: claude            # Claude Code CLI, logged in with your Pro account
+  classify_model: haiku
+  reply_model: haiku
+  translate_model: sonnet
+  classify_batch_size: 40
+  timeout_seconds: 300
+
+posting:
+  # Tehran time. Runs at 01,05,09,13,17,21; posts only inside the window.
+  window: ["09:00", "23:30"]
+  quiet_hours: ["00:00", "08:30"]
+  min_gap_minutes: 45
+  jitter_minutes: [3, 20]    # random delay so timing looks human
+  dry_run: false             # true = do everything except click Post/Repost
+  headless: false            # keep the browser visible while you test
+  # Browser profiles are created with `python -m curator login persian|english`
+  accounts:
+    persian: ""              # Persian account handle, without @ (fill in)
+    english: ""              # your personal account handle (fill in)
+
+# Topic searches. Each line becomes one X search (with search_suffix appended).
+topics:
+  social_science_research:
+    - '"new study" (sociology OR "social science" OR survey OR "field experiment")'
+    - '"working paper" OR preprint OR "new paper" (social OR society OR inequality OR politics)'
+    - '"replication" OR "p-hacking" OR "peer review" (psychology OR economics OR sociology)'
+  sociology:
+    - 'sociology OR sociologist OR "social class" OR "social mobility"'
+    - '"family" (fertility OR marriage OR "birth rate") study'
+    - 'religion OR secularization OR "civil society" OR "social trust" study'
+  urban_studies:
+    - 'gentrification OR "housing crisis" OR zoning OR YIMBY OR NIMBY'
+    - '"urban planning" OR "public transit" OR "15-minute city" OR suburbs'
+    - 'homelessness OR rent OR "affordable housing" research'
+  digital_society_ai_critical_data:
+    - '"AI" (bias OR surveillance OR labor OR jobs OR inequality) study'
+    - '"algorithm" OR "algorithmic" (discrimination OR accountability OR fairness)'
+    - '"social media" (polarization OR misinformation OR "mental health" OR teens) research'
+    - '"surveillance capitalism" OR "data colonialism" OR "critical data studies" OR "platform labor"'
+  computational_social_science:
+    - '"computational social science" OR "large-scale data" OR "digital trace data"'
+    - '"LLM" OR "language models" (survey OR "social science" OR "silicon samples")'
+    - '"network analysis" OR "agent-based" OR "text as data"'
+  inequality_race_gender:
+    - 'inequality OR "wealth gap" OR "income gap" OR "top 1%"'
+    - '"racial gap" OR "racial wealth" OR racism OR "affirmative action" study'
+    - '"gender gap" OR "pay gap" OR "motherhood penalty" OR feminism research'
+    - 'immigration OR migrants OR refugees (study OR data OR research)'
+  political_economy_development:
+    - '"political economy" OR "industrial policy" OR tariffs OR deindustrialization'
+    - '"development economics" OR "global south" OR "foreign aid" OR "state capacity"'
+    - 'neoliberalism OR austerity OR "welfare state" OR "universal basic income"'
+  state_studies:
+    - '"state capacity" OR bureaucracy OR "rule of law" OR corruption research'
+    - 'authoritarianism OR "democratic backsliding" OR autocracy OR populism'
+    - 'nationalism OR "nation-state" OR sanctions OR "regime change" analysis'
+  political_psychology:
+    - '"political psychology" OR "affective polarization" OR "moral psychology"'
+    - 'conspiracy OR "motivated reasoning" OR partisanship (study OR experiment)'
+    - '"trust in institutions" OR "trust in science" OR "outrage" research'
+
+# Curated accounts. Picked from memory: VERIFY each handle exists and is still
+# active on X before phase 1 (many academics moved to Bluesky in 2024-25).
+# Best practice: put these in 1-2 private X Lists and give the List URLs here.
+curated_lists: []   # e.g. https://x.com/i/lists/<id>
+
+curated_accounts:
+  institutions:
+    - PewResearch        # surveys, public opinion
+    - OurWorldInData     # data on development, inequality
+    - NBERpubs           # new economics working papers
+    - brookingsinst
+    - UrbanInstitute
+    - DataSociety        # digital society
+    - AINowInstitute     # critical AI
+    - OppInsights        # Opportunity Insights, mobility
+    - CGDev              # development
+    - VoxEU              # CEPR policy research
+  economics_political_economy:
+    - dani_rodrik
+    - branko2f           # Branko Milanovic, inequality
+    - adam_tooze
+    - gabriel_zucman
+    - Noahpinion
+    - jburnmurdoch       # FT data journalism
+  sociology_inequality:
+    - zeynep             # Zeynep Tufekci, tech and society
+    - Musa_alGharbi
+    - robkhenderson      # often controversial
+  urban:
+    - Richard_Florida
+    - Brent_Toderian
+  digital_ai_css:
+    - random_walker      # Arvind Narayanan, AI snake oil
+    - kate_crawford
+    - duncanjwatts
+    - chris_bail
+    - msalganik
+  politics_state_psychology:
+    - jayvanbavel        # political psychology
+    - jonhaidt           # social media and youth, contested
+    - FukuyamaFrancis
+    - Yascha_Mounk
+    - mattyglesias
+    - natesilver538
+
+manual_boost: 1.3        # score multiplier for tweets added via Telegram
+curated_boost: 1.15
+
+blocklist: []            # to be built later
