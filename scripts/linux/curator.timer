@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the curator every 4 hours (Tehran 01,05,09,13,17,21)
+
+[Timer]
+OnCalendar=*-*-* 01,05,09,13,17,21:00:00 Asia/Tehran
+Persistent=true
+
+[Install]
+WantedBy=timers.target

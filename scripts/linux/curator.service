@@ -1,0 +1,9 @@
+# Ubuntu server (later). Copy to ~/.config/systemd/user/ and adjust the path.
+[Unit]
+Description=Social Science Tweet Curator (one run)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/social_science_twitter
+ExecStart=%h/social_science_twitter/.venv/bin/python -m curator run
+TimeoutStartSec=3h
